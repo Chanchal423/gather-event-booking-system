@@ -1,0 +1,31 @@
+from datetime import timedelta
+from decimal import Decimal
+from django.core.management.base import BaseCommand
+from django.utils import timezone
+from events.models import Event
+
+class Command(BaseCommand):
+    help = "Create a small set of sample events for local development."
+
+    def handle(self, *args, **options):
+        start = timezone.now() + timedelta(days=10)
+        samples = [
+            ("Rooftop Sessions: Golden Hour", "Music", "An open air evening of warm sounds, good company, and one very good sunset.", "The Terrace House", "Mumbai", "photo-1501386761578-eac5c94b800a", 450),
+            ("The Long Table Brunch Club", "Food", "A long, slow, seasonal brunch with shared plates from the neighborhood’s favorite kitchens.", "Mango & Rye Courtyard", "Bengaluru", "photo-1555939594-58d7cb561ad1", 850),
+            ("Small Things, Big Art", "Art & Culture", "Meet local artists, make something with your hands, and take home a little piece of the day.", "The Paper Room", "Pune", "photo-1460661419201-fd4cecdf8a8b", 300),
+            ("Sunday Miles & Coffee", "Outdoors", "An easy city walk for fresh air, friendly faces, and coffee at the finish line.", "Cubbon Park Gate", "Bengaluru", "photo-1472396961693-142e6e269027", 0),
+            ("Stories After Dark", "Community", "A cozy open mic night for true stories, made-up stories, and everything between.", "The Attic Studio", "Mumbai", "photo-1516280440614-37939bbacd81", 250),
+            ("Clay, Play, Repeat", "Art & Culture", "A beginner-friendly pottery session. Get a little messy and make a cup that’s completely yours.", "Sunday Clay Studio", "Hyderabad", "photo-1565193298595-6f24f7c7f5a3", 600),
+        ]
+        for index, (title, category, description, venue, city, image, price) in enumerate(samples):
+            event_start = start + timedelta(days=index * 3)
+            event, created = Event.objects.get_or_create(
+                title=title,
+                defaults={
+                    "category": category, "description": description, "venue": venue, "city": city,
+                    "image_url": f"https://images.unsplash.com/{image}?auto=format&fit=crop&w=1000&q=85",
+                    "starts_at": event_start, "ends_at": event_start + timedelta(hours=3),
+                    "capacity": 80, "price": Decimal(price), "is_published": True,
+                },
+            )
+            self.stdout.write(f"{'Created' if created else 'Kept'}: {event.title}")
