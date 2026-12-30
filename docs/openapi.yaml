@@ -4,6 +4,94 @@ info:
   version: 1.0.0
   description: Discover events, manage bookings, and administer the event catalog.
 paths:
+  /api/admin/bookings.csv:
+    get:
+      operationId: admin_bookings.csv_retrieve
+      tags:
+      - admin
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: string
+                format: binary
+          description: ''
+  /api/admin/bookings/{booking_id}/refund/:
+    post:
+      operationId: admin_bookings_refund_create
+      parameters:
+      - in: path
+        name: booking_id
+        schema:
+          type: integer
+        required: true
+      tags:
+      - admin
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/RefundStatus'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/RefundStatus'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/RefundStatus'
+        required: true
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Booking'
+          description: ''
+  /api/admin/check-in/:
+    post:
+      operationId: admin_check_in_create
+      tags:
+      - admin
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/BookingCheckIn'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/BookingCheckIn'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/BookingCheckIn'
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Booking'
+          description: ''
+  /api/admin/scans/:
+    get:
+      operationId: admin_scans_list
+      tags:
+      - admin
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/TicketScan'
+          description: ''
   /api/admin/stats/:
     get:
       operationId: admin_stats_retrieve
@@ -39,6 +127,38 @@ paths:
                 type: array
                 items:
                   $ref: '#/components/schemas/AdminUser'
+          description: ''
+  /api/admin/users/{user_id}/organizer/:
+    post:
+      operationId: admin_users_organizer_create
+      parameters:
+      - in: path
+        name: user_id
+        schema:
+          type: integer
+        required: true
+      tags:
+      - admin
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/OrganizerAccess'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/OrganizerAccess'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/OrganizerAccess'
+        required: true
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/User'
           description: ''
   /api/auth/login/:
     post:
@@ -176,6 +296,27 @@ paths:
                 type: array
                 items:
                   $ref: '#/components/schemas/Booking'
+          description: ''
+  /api/bookings/{booking_id}/calendar.ics:
+    get:
+      operationId: bookings_calendar.ics_retrieve
+      parameters:
+      - in: path
+        name: booking_id
+        schema:
+          type: integer
+        required: true
+      tags:
+      - bookings
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: string
+                format: binary
           description: ''
   /api/bookings/{id}/:
     get:
@@ -468,6 +609,156 @@ paths:
               schema:
                 $ref: '#/components/schemas/Event'
           description: ''
+  /api/events/{event_id}/hold/:
+    post:
+      operationId: events_hold_create
+      parameters:
+      - in: path
+        name: event_id
+        schema:
+          type: integer
+        required: true
+      tags:
+      - events
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/WaitlistJoin'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/WaitlistJoin'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/WaitlistJoin'
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SeatHold'
+          description: ''
+  /api/events/{event_id}/promo/validate/:
+    post:
+      operationId: events_promo_validate_create
+      parameters:
+      - in: path
+        name: event_id
+        schema:
+          type: integer
+        required: true
+      tags:
+      - events
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PromoCodeValidation'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/PromoCodeValidation'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/PromoCodeValidation'
+        required: true
+      security:
+      - jwtAuth: []
+      - {}
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PromoCodePreview'
+          description: ''
+  /api/events/{event_id}/reviews/:
+    get:
+      operationId: events_reviews_list
+      parameters:
+      - in: path
+        name: event_id
+        schema:
+          type: integer
+        required: true
+      tags:
+      - events
+      security:
+      - jwtAuth: []
+      - {}
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/EventReview'
+          description: ''
+    post:
+      operationId: events_reviews_create
+      parameters:
+      - in: path
+        name: event_id
+        schema:
+          type: integer
+        required: true
+      tags:
+      - events
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/EventReview'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/EventReview'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/EventReview'
+        required: true
+      security:
+      - jwtAuth: []
+      - {}
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/EventReview'
+          description: ''
+  /api/events/{event_id}/waitlist/:
+    post:
+      operationId: events_waitlist_create
+      parameters:
+      - in: path
+        name: event_id
+        schema:
+          type: integer
+        required: true
+      tags:
+      - events
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/WaitlistJoin'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/WaitlistJoin'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/WaitlistJoin'
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/EventWaitlist'
+          description: ''
   /api/events/{id}/:
     get:
       operationId: events_retrieve
@@ -746,6 +1037,22 @@ paths:
                 type: object
                 additionalProperties: {}
           description: ''
+  /api/waitlist/:
+    get:
+      operationId: waitlist_list
+      tags:
+      - waitlist
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/EventWaitlist'
+          description: ''
 components:
   schemas:
     AdminStats:
@@ -765,6 +1072,10 @@ components:
           type: integer
         tickets_reserved:
           type: integer
+        checked_in_bookings:
+          type: integer
+        tickets_checked_in:
+          type: integer
         gross_booking_value:
           type: string
           format: decimal
@@ -781,8 +1092,10 @@ components:
       - by_category
       - by_event
       - cancelled_bookings
+      - checked_in_bookings
       - confirmed_bookings
       - gross_booking_value
+      - tickets_checked_in
       - tickets_reserved
       - total_bookings
       - total_events
@@ -807,6 +1120,9 @@ components:
             maxLength: 0
         is_staff:
           type: boolean
+        is_organizer:
+          type: boolean
+          readOnly: true
         date_joined:
           type: string
           format: date-time
@@ -815,6 +1131,7 @@ components:
       - email
       - first_name
       - id
+      - is_organizer
       - is_staff
       - last_name
       - username
@@ -837,19 +1154,51 @@ components:
         user_name:
           type: string
           readOnly: true
+        user_id:
+          type: integer
+          readOnly: true
         seats:
           type: integer
           maximum: 9223372036854775807
           minimum: 0
           format: int64
+        ticket_type_id:
+          type: integer
+          writeOnly: true
+          nullable: true
+        ticket_type_name:
+          type: string
+          readOnly: true
+          nullable: true
+        ticket_price:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,8}(?:\.\d{0,2})?$
+          readOnly: true
+          nullable: true
+        promo_code_used:
+          type: string
+          readOnly: true
+        discount_amount:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,8}(?:\.\d{0,2})?$
+          readOnly: true
         total_amount:
           type: string
           format: decimal
           pattern: ^-?\d{0,10}(?:\.\d{0,2})?$
           readOnly: true
+        payment_status:
+          type: string
+          readOnly: true
+        payment_reference:
+          type: string
+          nullable: true
+          readOnly: true
         status:
           allOf:
-          - $ref: '#/components/schemas/StatusEnum'
+          - $ref: '#/components/schemas/BookingStatusEnum'
           readOnly: true
         booked_at:
           type: string
@@ -860,16 +1209,70 @@ components:
           format: date-time
           readOnly: true
           nullable: true
+        checked_in_at:
+          type: string
+          format: date-time
+          nullable: true
+        ticket_qr:
+          type: string
+          readOnly: true
+        refund_status:
+          $ref: '#/components/schemas/BookingRefundStatusEnum'
+        refunded_at:
+          type: string
+          format: date-time
+          nullable: true
       required:
       - booked_at
       - booking_reference
       - cancelled_at
+      - discount_amount
       - event
       - event_id
       - id
+      - payment_reference
+      - payment_status
+      - promo_code_used
       - status
+      - ticket_price
+      - ticket_qr
+      - ticket_type_name
       - total_amount
+      - user_id
       - user_name
+    BookingCheckIn:
+      type: object
+      properties:
+        booking_reference:
+          type: string
+          maxLength: 32
+        ticket_token:
+          type: string
+          maxLength: 160
+    BookingRefundStatusEnum:
+      enum:
+      - not_applicable
+      - not_requested
+      - requested
+      - processing
+      - refunded
+      - rejected
+      type: string
+      description: |-
+        * `not_applicable` - Not applicable
+        * `not_requested` - Not requested
+        * `requested` - Requested
+        * `processing` - Processing
+        * `refunded` - Refunded
+        * `rejected` - Rejected
+    BookingStatusEnum:
+      enum:
+      - confirmed
+      - cancelled
+      type: string
+      description: |-
+        * `confirmed` - Confirmed
+        * `cancelled` - Cancelled
     CategoryReport:
       type: object
       properties:
@@ -952,6 +1355,10 @@ components:
           type: integer
           readOnly: true
           nullable: true
+        organizer_name:
+          type: string
+          readOnly: true
+          nullable: true
         image_url:
           oneOf:
           - type: string
@@ -988,12 +1395,27 @@ components:
         available_seats:
           type: integer
           readOnly: true
+        review_count:
+          type: integer
+          readOnly: true
+        average_rating:
+          type: number
+          format: double
+          nullable: true
+          readOnly: true
+        ticket_types:
+          type: array
+          items:
+            type: object
+            additionalProperties: {}
+          readOnly: true
         created_at:
           type: string
           format: date-time
           readOnly: true
       required:
       - available_seats
+      - average_rating
       - booked_seats
       - capacity
       - category_id
@@ -1002,8 +1424,11 @@ components:
       - description
       - ends_at
       - id
+      - organizer_name
+      - review_count
       - slug
       - starts_at
+      - ticket_types
       - title
       - venue
     EventCategory:
@@ -1047,14 +1472,93 @@ components:
           type: integer
         seats_reserved:
           type: integer
+        checked_in_bookings:
+          type: integer
+        tickets_checked_in:
+          type: integer
       required:
       - booking_count
       - capacity
       - category
+      - checked_in_bookings
       - confirmed_booking_count
       - id
       - seats_reserved
+      - tickets_checked_in
       - title
+    EventReview:
+      type: object
+      properties:
+        id:
+          type: integer
+          readOnly: true
+        username:
+          type: string
+          readOnly: true
+        rating:
+          type: integer
+          maximum: 9223372036854775807
+          minimum: 0
+          format: int64
+        comment:
+          type: string
+          maxLength: 1200
+        created_at:
+          type: string
+          format: date-time
+          readOnly: true
+      required:
+      - created_at
+      - id
+      - rating
+      - username
+    EventWaitlist:
+      type: object
+      properties:
+        id:
+          type: integer
+          readOnly: true
+        event:
+          type: integer
+        event_title:
+          type: string
+          readOnly: true
+        seats:
+          type: integer
+          maximum: 9223372036854775807
+          minimum: 0
+          format: int64
+        status:
+          allOf:
+          - $ref: '#/components/schemas/EventWaitlistStatusEnum'
+          readOnly: true
+        created_at:
+          type: string
+          format: date-time
+          readOnly: true
+      required:
+      - created_at
+      - event
+      - event_title
+      - id
+      - status
+    EventWaitlistStatusEnum:
+      enum:
+      - waiting
+      - booked
+      - cancelled
+      type: string
+      description: |-
+        * `waiting` - Waiting
+        * `booked` - Booked
+        * `cancelled` - Cancelled
+    OrganizerAccess:
+      type: object
+      properties:
+        is_organizer:
+          type: boolean
+      required:
+      - is_organizer
     PatchedEvent:
       type: object
       properties:
@@ -1075,6 +1579,10 @@ components:
           maxLength: 80
         category_id:
           type: integer
+          readOnly: true
+          nullable: true
+        organizer_name:
+          type: string
           readOnly: true
           nullable: true
         image_url:
@@ -1113,6 +1621,20 @@ components:
         available_seats:
           type: integer
           readOnly: true
+        review_count:
+          type: integer
+          readOnly: true
+        average_rating:
+          type: number
+          format: double
+          nullable: true
+          readOnly: true
+        ticket_types:
+          type: array
+          items:
+            type: object
+            additionalProperties: {}
+          readOnly: true
         created_at:
           type: string
           format: date-time
@@ -1136,6 +1658,58 @@ components:
         event_count:
           type: integer
           readOnly: true
+    PromoCodePreview:
+      type: object
+      properties:
+        code:
+          type: string
+        discount_amount:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,8}(?:\.\d{0,2})?$
+        total_amount:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,8}(?:\.\d{0,2})?$
+      required:
+      - code
+      - discount_amount
+      - total_amount
+    PromoCodeValidation:
+      type: object
+      properties:
+        code:
+          type: string
+          maxLength: 32
+        seats:
+          type: integer
+          maximum: 10
+          minimum: 1
+          default: 1
+        ticket_type_id:
+          type: integer
+          nullable: true
+      required:
+      - code
+    RefundStatus:
+      type: object
+      properties:
+        refund_status:
+          $ref: '#/components/schemas/RefundStatusRefundStatusEnum'
+      required:
+      - refund_status
+    RefundStatusRefundStatusEnum:
+      enum:
+      - requested
+      - processing
+      - refunded
+      - rejected
+      type: string
+      description: |-
+        * `requested` - requested
+        * `processing` - processing
+        * `refunded` - refunded
+        * `rejected` - rejected
     Register:
       type: object
       properties:
@@ -1170,14 +1744,91 @@ components:
       - id
       - password
       - username
-    StatusEnum:
+    ResultEnum:
       enum:
-      - confirmed
+      - checked_in
+      - already_used
       - cancelled
+      - invalid
       type: string
       description: |-
-        * `confirmed` - Confirmed
-        * `cancelled` - Cancelled
+        * `checked_in` - Checked in
+        * `already_used` - Already used
+        * `cancelled` - Cancelled booking
+        * `invalid` - Invalid ticket
+    SeatHold:
+      type: object
+      properties:
+        id:
+          type: integer
+          readOnly: true
+        ticket_type_id:
+          type: integer
+          readOnly: true
+          nullable: true
+        seats:
+          type: integer
+          readOnly: true
+        status:
+          allOf:
+          - $ref: '#/components/schemas/SeatHoldStatusEnum'
+          readOnly: true
+        created_at:
+          type: string
+          format: date-time
+          readOnly: true
+        expires_at:
+          type: string
+          format: date-time
+          readOnly: true
+      required:
+      - created_at
+      - expires_at
+      - id
+      - seats
+      - status
+      - ticket_type_id
+    SeatHoldStatusEnum:
+      enum:
+      - active
+      - consumed
+      - released
+      - expired
+      type: string
+      description: |-
+        * `active` - Active
+        * `consumed` - Consumed
+        * `released` - Released
+        * `expired` - Expired
+    TicketScan:
+      type: object
+      properties:
+        id:
+          type: integer
+          readOnly: true
+        booking_reference:
+          type: string
+          nullable: true
+          readOnly: true
+        username:
+          type: string
+          readOnly: true
+          nullable: true
+        result:
+          $ref: '#/components/schemas/ResultEnum'
+        details:
+          type: string
+          maxLength: 240
+        scanned_at:
+          type: string
+          format: date-time
+          readOnly: true
+      required:
+      - booking_reference
+      - id
+      - result
+      - scanned_at
+      - username
     TokenObtainPair:
       type: object
       properties:
@@ -1237,13 +1888,25 @@ components:
           readOnly: true
           title: Staff status
           description: Designates whether the user can log into this admin site.
+        is_organizer:
+          type: boolean
+          readOnly: true
       required:
       - email
       - first_name
       - id
+      - is_organizer
       - is_staff
       - last_name
       - username
+    WaitlistJoin:
+      type: object
+      properties:
+        seats:
+          type: integer
+          maximum: 10
+          minimum: 1
+          default: 1
   securitySchemes:
     jwtAuth:
       type: http

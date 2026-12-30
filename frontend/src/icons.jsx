@@ -5,8 +5,10 @@ const icon = (children) => function Icon({ size = 24, strokeWidth = 2, ...props 
 }
 
 export const ArrowDownRight = icon(<><path d="M7 7 17 17"/><path d="M8 17h9V8"/></>)
+export const ArrowLeft = icon(<><path d="M19 12H5"/><path d="m12 19-7-7 7-7"/></>)
 export const ArrowRight = icon(<><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></>)
 export const CalendarDays = icon(<><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M16 3v4M8 3v4M3 10h18M8 14h.01M12 14h.01M16 14h.01M8 17h.01M12 17h.01"/></>)
+export const Camera = icon(<><path d="M14 4h-4l-2 3H5a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3l-2-3Z"/><circle cx="12" cy="13" r="3"/></>)
 export const Check = icon(<path d="m5 12 4 4L19 6"/>)
 export const ChevronDown = icon(<path d="m6 9 6 6 6-6"/>)
 export const CircleUserRound = icon(<><circle cx="12" cy="12" r="10"/><circle cx="12" cy="9" r="3"/><path d="M6.5 19a6 6 0 0 1 11 0"/></>)

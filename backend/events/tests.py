@@ -5,7 +5,7 @@ from django.contrib.auth import get_user_model
 from django.utils import timezone
 from rest_framework.test import APITestCase
 
-from .models import Booking, Event
+from .models import Booking, Event, EventTicketType, PaymentTransaction, PromoCode
 
 
 class EventBookingApiTests(APITestCase):
@@ -48,6 +48,29 @@ class EventBookingApiTests(APITestCase):
         self.assertEqual(self.event.available_seats, 1)
         second = self.client.post(f"/api/events/{self.event.id}/book/", {"seats": 2}, format="json")
         self.assertEqual(second.status_code, 400)
+
+    def test_simulated_payment_failure_records_reference_without_booking(self):
+        self.client.force_authenticate(self.user)
+        response = self.client.post(f"/api/events/{self.event.id}/book/", {"seats": 1, "payment_outcome": "failed"}, format="json")
+        self.assertEqual(response.status_code, 402)
+        self.assertEqual(response.data["payment_status"], "failed")
+        self.assertTrue(response.data["payment_reference"].startswith("GTH-PAY-"))
+        self.assertFalse(Booking.objects.filter(user=self.user, event=self.event).exists())
+        self.assertEqual(PaymentTransaction.objects.get().status, PaymentTransaction.Status.FAILED)
+
+    def test_ticket_type_and_promo_code_apply_to_simulated_payment(self):
+        ticket = EventTicketType.objects.create(event=self.event, name="VIP", price=Decimal("200.00"), capacity=2)
+        PromoCode.objects.create(code="GATHER20", event=self.event, discount_type=PromoCode.DiscountType.PERCENT, value=Decimal("20.00"))
+        self.client.force_authenticate(self.user)
+        preview = self.client.post(f"/api/events/{self.event.id}/promo/validate/", {"code": "gather20", "seats": 2, "ticket_type_id": ticket.id}, format="json")
+        self.assertEqual(preview.status_code, 200)
+        self.assertEqual(preview.data["discount_amount"], Decimal("80.00"))
+        response = self.client.post(f"/api/events/{self.event.id}/book/", {"seats": 2, "ticket_type_id": ticket.id, "promo_code": "GATHER20", "payment_outcome": "successful"}, format="json")
+        self.assertEqual(response.status_code, 201)
+        self.assertEqual(response.data["ticket_type_name"], "VIP")
+        self.assertEqual(response.data["total_amount"], Decimal("320.00"))
+        self.assertEqual(response.data["payment_status"], "successful")
+        self.assertTrue(response.data["payment_reference"].startswith("GTH-PAY-"))
 
     def test_cancellation_releases_capacity_and_is_single_use(self):
         booking = Booking.objects.create(user=self.user, event=self.event, seats=2)

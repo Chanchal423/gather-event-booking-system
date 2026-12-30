@@ -12,7 +12,7 @@
 - [x] Contact messages saved and reviewable in Django Admin.
 - [x] PostgreSQL/MySQL connection support; SQLite remains the local preview default.
 - [x] OpenAPI schema and Swagger UI.
-- [x] Postman collection and Django API regression checks.
+- [x] Postman collection and Django API regression checks are included; the Django suite is run during local verification.
 
 ## Project deliverables
 
@@ -23,8 +23,8 @@
 - [x] Application screenshots: `screenshots/`.
 - [x] Presentation deck: `presentation.html` (open in a browser; use arrow keys to move between slides).
 - [x] Local Git repository initialized.
-- [ ] GitHub remote repository and push. This needs the user’s GitHub destination and credentials.
+- [ ] GitHub remote repository and push. This needs the user?s GitHub repository URL and access.
 
 ## Optional features
 
-Payment simulation and the organizer role are optional in the brief and are not part of this build. No card data is requested or stored.
+Payment simulation and the organizer role are optional in the brief. Simulated payment success/failure and transaction references are implemented; no card data is requested or stored. A real payment gateway is not connected.

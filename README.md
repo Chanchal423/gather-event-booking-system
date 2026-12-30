@@ -13,6 +13,17 @@ A full stack event discovery and ticket booking app built with React, Django RES
 - Capacity checks run inside a database transaction. Active bookings are limited to one per user per event.
 - About and Contact pages, a user dashboard, registered-user reporting, per-event statistics, and password changes.
 - Booking confirmations include a unique reference and calculated total ticket amount.
+- Confirmed bookings include signed QR tickets; admins can scan tickets or enter a booking code, with a persisted scan history.
+- Checkout reserves seats for ten minutes, while event availability refreshes in the browser every 15 seconds.
+- Sold-out events offer an ordered waitlist. When a booking is cancelled, the first waiting request that fits is automatically booked and emailed.
+- Past attendees can rate and review events; confirmed bookings include an `.ics` calendar download.
+- Admins can grant organizer access. Organizers can create and manage only their own events and attendee bookings.
+- Admin reports export booking data to CSV and track refund status for cancelled paid bookings.
+- Event detail pages have shareable links; admin and organizer studios show ticket attendance and booking value.
+- Save events to a personal shortlist from event cards or details, then revisit them from the Saved page. Saved events stay in this browser between visits.
+- Events can offer separate ticket tiers with their own prices and seat limits. Attendees can apply percentage or fixed-amount promo codes during booking; admins manage tiers and codes in Django Admin.
+- Paid bookings support a simulated payment success or failure. Successful and failed attempts save a transaction reference; the demo never asks for card details or charges money.
+- Booking confirmation emails use Django's console backend locally; a management command sends 24-hour event reminders.
 - PostgreSQL/MySQL connection support, OpenAPI documentation, and a Postman collection.
 
 ## Requirements
@@ -59,6 +70,10 @@ Open `http://localhost:5173`. The frontend expects the API at `http://127.0.0.1:
 VITE_API_URL=http://127.0.0.1:8000/api
 ```
 
+## Run the production-style stack with Docker
+
+From the project root, run `docker compose up --build`, then open `http://localhost:8080`. Create an admin account in a second terminal with `docker compose exec api python manage.py createsuperuser`. This runs the frontend, Django API, and PostgreSQL in containers.
+
 ## Make an admin account
 
 The Django superuser created with `createsuperuser` can sign in to Gather and gets the Admin Studio navigation. Create events there or use Django Admin. New public accounts are regular users.
@@ -90,15 +105,28 @@ git push -u origin main
 | `POST` | `/api/events/` | Create an event (admin) |
 | `GET`, `PATCH`, `DELETE` | `/api/events/{id}/` | Read or manage an event (writes require admin) |
 | `POST` | `/api/events/{id}/book/` | Book seats (signed in) |
+| `POST` | `/api/events/{id}/hold/` | Hold available seats for ten minutes (signed in) |
+| `POST` | `/api/events/{id}/promo/validate/` | Preview a valid promo code against the chosen ticket and quantity |
 | `GET` | `/api/bookings/` | Current user’s bookings (`?all=true` for an admin overview) |
 | `POST` | `/api/bookings/{id}/cancel/` | Cancel a booking before event start |
 | `GET` | `/api/admin/stats/` | Dashboard statistics (admin) |
 | `GET` | `/api/admin/users/` | Registered users (admin; optional `search`) |
+| `POST` | `/api/admin/check-in/` | Check in a confirmed booking using its QR ticket reference (admin) |
+| `GET` | `/api/admin/scans/` | Recent ticket scan history (admin) |
+| `GET` | `/api/admin/bookings.csv` | Download booking report as CSV (admin) |
+| `POST` | `/api/admin/users/{id}/organizer/` | Grant or remove organizer access (admin) |
+| `POST` | `/api/admin/bookings/{id}/refund/` | Update refund tracking status (admin) |
+| `GET`, `POST` | `/api/events/{id}/reviews/` | Read reviews or submit an eligible attendee review |
+| `POST` | `/api/events/{id}/waitlist/` | Join a full event's waitlist |
+| `GET` | `/api/waitlist/` | View your waitlist entries |
+| `GET` | `/api/bookings/{id}/calendar.ics` | Download a confirmed booking as an iCalendar file |
 | `POST` | `/api/contact/` | Submit a contact message |
 
 All API paths are relative to `/api`. Send authenticated requests with `Authorization: Bearer <access token>`.
 Import `postman/Gather-Event-Booking.postman_collection.json` into Postman for ready-to-run example requests.
 Run the API regression checks with `python manage.py test events` from `backend`.
+
+The email console prints confirmation messages in the Django terminal. To send real email, set `DJANGO_EMAIL_BACKEND=django.core.mail.backends.smtp.EmailBackend`, `EMAIL_HOST`, `EMAIL_PORT`, `EMAIL_HOST_USER`, `EMAIL_HOST_PASSWORD`, `EMAIL_USE_TLS`, and `DEFAULT_FROM_EMAIL`. The Docker `jobs` service checks reminders and expired holds every minute. Outside Docker, schedule `python manage.py send_event_reminders` daily and `python manage.py expire_seat_holds` every minute (for example, with Windows Task Scheduler).
 
 ## Database configuration
 
@@ -116,5 +144,5 @@ Desktop and mobile captures are in `docs/screenshots/`. Open `docs/presentation.
 ## Notes
 
 - Event image URLs are optional. The UI uses remote Unsplash images as visual fallbacks.
-- Simulated payments and the optional organizer role are not included because both are marked optional in the brief.
+- Payment is simulated for the assignment; no real gateway or card data is used. The organizer role is optional in the brief.
 - This starter uses SQLite locally. For high traffic, use PostgreSQL and deploy behind HTTPS.
